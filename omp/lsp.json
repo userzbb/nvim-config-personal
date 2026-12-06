@@ -1,0 +1,120 @@
+{
+  "servers": {
+    "ansiblels": {
+      "command": "ansible-language-server",
+      "args": [
+        "--stdio"
+      ],
+      "fileTypes": [
+        ".yml",
+        ".yaml"
+      ],
+      "rootMarkers": [
+        "ansible.cfg",
+        ".ansible-lint",
+        "playbooks",
+        "roles",
+        "inventory",
+        "group_vars",
+        "host_vars",
+        "site.yml",
+        "playbook.yml"
+      ],
+      "settings": {
+        "ansible": {
+          "validation": {
+            "enabled": true,
+            "lint": {
+              "enabled": true,
+              "path": "ansible-lint"
+            }
+          },
+          "completion": {
+            "provideRedirectModules": true,
+            "useFullyQualifiedCollectionNames": true
+          }
+        }
+      }
+    },
+    "sqls": {
+      "command": "sqls",
+      "fileTypes": [
+        ".sql"
+      ],
+      "rootMarkers": [
+        ".git",
+        "config.yml",
+        ".sqls.yml"
+      ]
+    },
+    "docker_compose_language_service": {
+      "command": "docker-compose-langserver",
+      "args": [
+        "--stdio"
+      ],
+      "fileTypes": [
+        "docker-compose.yml",
+        "docker-compose.yaml",
+        "docker-compose.override.yml",
+        "docker-compose.override.yaml",
+        "compose.yml",
+        "compose.yaml",
+        "compose.override.yml",
+        "compose.override.yaml"
+      ],
+      "rootMarkers": [
+        ".git",
+        "docker-compose.yml",
+        "docker-compose.yaml",
+        "compose.yml",
+        "compose.yaml"
+      ]
+    },
+    "lua-language-server": {
+      "command": "/usr/local/lib/lua-language-server/bin/lua-language-server",
+      "fileTypes": [
+        ".lua"
+      ],
+      "rootMarkers": [
+        ".luarc.json",
+        ".luarc.jsonc",
+        ".luacheckrc",
+        ".stylua.toml",
+        "stylua.toml"
+      ]
+    },
+    "golangci_lint_ls": {
+      "command": "golangci-lint-langserver",
+      "fileTypes": [
+        ".go",
+        "go.mod",
+        "go.work"
+      ],
+      "rootMarkers": [
+        ".golangci.yml",
+        ".golangci.yaml",
+        ".golangci.toml",
+        ".golangci.json",
+        "go.work",
+        "go.mod",
+        ".git"
+      ],
+      "isLinter": true,
+      "initOptions": {
+        "command": [
+          "golangci-lint",
+          "run",
+          "--output.text.path=",
+          "--output.tab.path=",
+          "--output.html.path=",
+          "--output.checkstyle.path=",
+          "--output.junit-xml.path=",
+          "--output.teamcity.path=",
+          "--output.sarif.path=",
+          "--show-stats=false",
+          "--output.json.path=stdout"
+        ]
+      }
+    }
+  }
+}
