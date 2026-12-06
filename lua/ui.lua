@@ -143,7 +143,15 @@ M.rand_colorscheme = function()
   return colorscheme
 end
 
-M.rand_colorscheme()
+-- Set this to a key in M.colorscheme_conf for a fixed theme.
+-- Use nil if you want a random theme on every start.
+local fixed_colorscheme = "gruvbox_material"
+
+if fixed_colorscheme and M.colorscheme_conf[fixed_colorscheme] then
+  M.colorscheme_conf[fixed_colorscheme]()
+else
+  M.rand_colorscheme()
+end
 
 -- enable the experiment UI
 require("vim._core.ui2").enable {
