@@ -37,6 +37,9 @@ local ensure_installed = {
   "zsh",
 }
 
+-- Used by the root install.sh to install all parsers synchronously.
+vim.g.treesitter_langs = ensure_installed
+
 vim.api.nvim_create_autocmd("FileType", {
   pattern = ensure_installed,
 

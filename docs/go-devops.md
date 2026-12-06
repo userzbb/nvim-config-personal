@@ -31,23 +31,51 @@
 
 Neovim 本身的要求见仓库根目录的 README（当前要求 0.12.7）。
 
-### 一键安装
+### 一键安装（完整配置）
 
-脚本按各项目的官方安装方式封装，Linux 上执行一条命令：
+根目录的 `install.sh` 会把 Neovim 和这套配置一起装好：
 
 ```bash
-# 安装到 /usr/local（推荐）
+sudo bash install.sh
+```
+
+它会按顺序完成：
+
+1. 安装基础依赖（curl、git、ripgrep、Python venv、编译工具等）
+2. 安装 Neovim 0.12.7 到 `${PREFIX}/opt/nvim`，软链到 `${PREFIX}/bin/nvim`
+3. 把当前仓库软链到 `~/.config/nvim`（已有配置先备份）
+4. 把 `omp/lsp.json` 软链到 `~/.omp/agent/lsp.json`
+5. 创建 `~/.config/nvim/.venv` 并安装 `pynvim`
+6. 调用 `docs/install-go-devops-tools.sh` 安装 Go/DevOps 工具与 LSP
+7. 用 `:Lazy install` 安装插件
+8. 用 `nvim-treesitter` 同步安装所有配置里列出的 parser
+
+可用环境变量跳过某一步：
+
+```bash
+SKIP_TOOLS=1 SKIP_PLUGINS=1 SKIP_PARSERS=1 sudo bash install.sh
+NVIM_VERSION=0.12.7 PREFIX=/usr/local sudo bash install.sh
+```
+
+脚本可重复执行：Neovim 版本足够、配置软链正确、插件和 parser 已存在时会跳过。
+
+支持范围：
+
+- Linux x86_64 / arm64
+- Debian/Ubuntu 会自动安装缺失的系统依赖
+- 其他发行版需要预先安装 `curl git rg gcc make python3 python3-venv`
+- 需要网络访问 GitHub、npm、Go 模块和 HashiCorp releases
+
+### 只安装工具/LSP
+
+如果只想安装 Go/DevOps 工具，不碰 Neovim 配置：
+
+```bash
 sudo bash docs/install-go-devops-tools.sh
-
-# 或者安装到 ~/.local
-bash docs/install-go-devops-tools.sh
-
-# 升级已有二进制
 UPGRADE=1 sudo bash docs/install-go-devops-tools.sh
 ```
 
-脚本是幂等的：已经存在的二进制会跳过，可反复执行。安装完成后重启 Neovim，
-`:LspAttached` 应能看到对应的服务器。
+该脚本也是幂等的。
 
 ### 官方推荐方式
 

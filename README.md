@@ -50,6 +50,13 @@ For the Go and DevOps setup added on top of this config (gopls, delve, Docker,
 Kubernetes, Terraform, Helm, Ansible, YAML schemas and their keymaps), see
 [docs/go-devops.md](docs/go-devops.md).
 
+For a complete Linux install (Neovim, config symlink, plugins, Treesitter
+parsers and Go/DevOps language servers), run:
+
+```bash
+sudo bash install.sh
+```
+
 # Features #
 
 + Plugin management via [Lazy.nvim](https://github.com/folke/lazy.nvim).
