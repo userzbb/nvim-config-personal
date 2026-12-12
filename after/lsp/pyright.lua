@@ -22,6 +22,30 @@ local new_capability = {
 ---@type vim.lsp.Config
 return {
   cmd = { "pyright-langserver", "--stdio" },
+  -- pyright needs a real workspace root. When no project marker is found,
+  -- fall back to the file's directory instead of leaving root_dir nil;
+  -- otherwise pyright reports "No include entries specified; assuming
+  -- /<default workspace root>" and fails to find the file.
+  root_dir = function(bufnr, on_dir)
+    local root = vim.fs.root(bufnr, {
+      "pyrightconfig.json",
+      "pyproject.toml",
+      "setup.py",
+      "setup.cfg",
+      "requirements.txt",
+      "Pipfile",
+      ".git",
+    })
+    if root then
+      on_dir(root)
+      return
+    end
+
+    local name = vim.api.nvim_buf_get_name(bufnr)
+    if name ~= "" then
+      on_dir(vim.fs.dirname(name))
+    end
+  end,
   ---@type lspconfig.settings.pyright
   settings = {
     pyright = {

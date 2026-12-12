@@ -212,21 +212,24 @@ vim.api.nvim_create_autocmd("LspProgress", {
     vim._log(ev, vim.log.levels.DEBUG)
 
     local client_id = ev.data.client_id
-    local client_name = vim.lsp.get_client_by_id(client_id).name
+    local client = vim.lsp.get_client_by_id(client_id)
+    if not client then
+      return
+    end
 
-    local value = ev.data.params.value
+    local value = ev.data.params.value or {}
 
     local progress_title = value.title or ""
-
-    local progress_msg = value.message
-    local progress_kind = value.kind
-    if progress_kind == "end" then
+    -- Not every progress report carries a message, e.g. pyright's `begin`
+    -- and `end` events only set `kind`.
+    local progress_msg = value.message or ""
+    if value.kind == "end" then
       progress_msg = "done"
     end
 
-    local msg_id = "lsp." .. ev.data.client_id
+    local msg_id = "lsp." .. client_id
     local msg = progress_title .. " " .. progress_msg
-    show_lsp_progress(msg_id, msg, client_name, value.kind, value.percentage)
+    show_lsp_progress(msg_id, msg, client.name, value.kind, value.percentage)
   end,
 })
 

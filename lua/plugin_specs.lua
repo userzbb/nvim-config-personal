@@ -805,6 +805,11 @@ local plugin_specs = {
   },
   {
     "nickjvandyke/opencode.nvim",
+    -- The plugin only works with the `opencode` CLI. Loading it without the
+    -- binary just makes `:checkhealth` fail, so skip it when it is missing.
+    enabled = function()
+      return utils.executable("opencode")
+    end,
     config = function()
       ---@module "opencode"
       ---@type opencode.Opts
