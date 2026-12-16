@@ -154,7 +154,10 @@ else
 end
 
 -- enable the experiment UI
-require("vim._core.ui2").enable {
+local nvim_version = vim.version()
+local ui2_uses_messagesopt = nvim_version.major > 0 or nvim_version.minor >= 13
+
+local ui2_opts = {
   enable = true,
   msg = { -- Options related to the message module.
     -- the keys in targets option are ui-message triggers or kind, trigger takes precedence
@@ -162,20 +165,28 @@ require("vim._core.ui2").enable {
       empty = "msg",
       progress = "msg",
     },
-    cmd = { -- Options related to messages in the cmdline window.
-      height = 0.01, -- Maximum height while expanded for messages beyond 'cmdheight'.
-    },
     dialog = { -- Options related to dialog window.
       height = 0.3, -- Maximum height.
     },
     msg = { -- Options related to msg window.
       height = 0.3, -- Maximum height.
-      timeout = 1000, -- Time a message is visible in the message window.
     },
     pager = { -- Options related to message window.
       height = 0.3, -- Maximum height.
     },
   },
 }
+
+if ui2_uses_messagesopt then
+  -- Neovim 0.13 moved these settings from ui2 config to 'messagesopt'.
+  vim.opt.messagesopt:append { "maxheight:1", "timeout:1000" }
+else
+  ui2_opts.msg.cmd = { -- Options related to messages in the cmdline window.
+    height = 0.01, -- Maximum height while expanded for messages beyond 'cmdheight'.
+  }
+  ui2_opts.msg.msg.timeout = 1000 -- Time a message is visible in the message window.
+end
+
+require("vim._core.ui2").enable(ui2_opts)
 
 return M

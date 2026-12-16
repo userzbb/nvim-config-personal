@@ -1,18 +1,13 @@
 -- Go and DevOps workflow on top of this config's LSP/completion setup.
 --
 -- Keymap groups:
---   <leader>t  Go (run, test, build, vet, lint, imports)
---   <leader>d  Docker / compose
---   <leader>k  Kubernetes
---   <leader>o  Terraform / Helm / Ansible
 --   <leader>D  Debug (nvim-dap, see lua/config/dap.lua)
+--
+-- Go / Docker / Kubernetes / Terraform / Helm / Ansible actions are exposed
+-- through the generic action menu in lang_actions.lua.
 local run = require("go_devops.run")
 
 local M = {}
-
-local function map(lhs, rhs, desc)
-  vim.keymap.set("n", lhs, rhs, { silent = true, desc = desc })
-end
 
 local function format_with_lsp(server)
   local clients = vim.lsp.get_clients { bufnr = 0, name = server }
@@ -59,49 +54,6 @@ M.setup = function()
   } do
     vim.treesitter.language.register("yaml", filetype)
   end
-
-  -- Go
-  map("<leader>tr", run.go_run_package, "Go: run package")
-  map("<leader>tf", run.go_run_file, "Go: run current file")
-  map("<leader>tt", run.go_test_package, "Go: test package")
-  map("<leader>tT", run.go_test_all, "Go: test all packages")
-  map("<leader>tn", run.go_test_func, "Go: test function under cursor")
-  map("<leader>tc", run.go_test_coverage, "Go: test with coverage")
-  map("<leader>tb", run.go_build, "Go: build all packages")
-  map("<leader>tv", run.go_vet, "Go: vet all packages")
-  map("<leader>tl", run.go_lint, "Go: run golangci-lint")
-  map("<leader>to", run.go_organize_imports, "Go: organize imports")
-  map("<leader>tm", run.go_mod_tidy, "Go: go mod tidy")
-
-  -- Docker
-  map("<leader>db", run.docker_build, "Docker: build image")
-  map("<leader>du", run.compose_up, "Docker: compose up -d")
-  map("<leader>dD", run.compose_down, "Docker: compose down")
-  map("<leader>dl", run.compose_logs, "Docker: compose logs -f")
-  map("<leader>ds", run.compose_ps, "Docker: compose ps")
-  map("<leader>dr", run.compose_restart, "Docker: compose restart")
-  map("<leader>dx", run.compose_exec, "Docker: compose exec shell")
-
-  -- Kubernetes
-  map("<leader>ka", run.k8s_apply, "K8s: apply current file")
-  map("<leader>kd", run.k8s_diff, "K8s: diff current file")
-  map("<leader>kD", run.k8s_delete, "K8s: delete current file")
-  map("<leader>kg", run.k8s_get, "K8s: get current file")
-  map("<leader>ke", run.k8s_describe, "K8s: describe current file")
-  map("<leader>kl", run.k8s_logs, "K8s: logs -f pod")
-  map("<leader>kx", run.k8s_exec, "K8s: exec shell in pod")
-  map("<leader>kv", run.k8s_events, "K8s: recent events")
-
-  -- Terraform / Helm / Ansible
-  map("<leader>oi", run.tf_init, "Terraform: init")
-  map("<leader>op", run.tf_plan, "Terraform: plan")
-  map("<leader>oa", run.tf_apply, "Terraform: apply")
-  map("<leader>ov", run.tf_validate, "Terraform: validate")
-  map("<leader>of", run.tf_fmt, "Terraform: fmt")
-  map("<leader>oh", run.helm_lint, "Helm: lint chart")
-  map("<leader>ot", run.helm_template, "Helm: template chart")
-  map("<leader>on", run.ansible_run, "Ansible: run current playbook")
-  map("<leader>ol", run.ansible_lint, "Ansible: lint current playbook")
 
   -- Formatting for files that do not go through the Go ftplugin.
   local ft_group = vim.api.nvim_create_augroup("go_devops_ft", { clear = true })

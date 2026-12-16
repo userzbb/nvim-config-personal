@@ -154,7 +154,8 @@ Neovim 0.11+ 会按服务器名加载 `lsp/<name>.lua`。本配置的覆盖放�
 |---|---|
 | `lua/go_devops/lsp.lua` | gopls / yamlls / ansiblels / jsonls 设置，以及 DevOps LSP 列表 |
 | `lua/go_devops/run.lua` | Go、Docker、K8s、Terraform、Helm、Ansible 命令执行封装 |
-| `lua/go_devops/init.lua` | 键位、用户命令、Terraform/Shell 格式化、Treesitter 复合文件类型注册 |
+| `lua/go_devops/init.lua` | 用户命令、Terraform/Shell 格式化、Treesitter 复合文件类型注册 |
+| `lua/lang_actions.lua` | 通用操作菜单（`<leader>a`）及各语言/上下文 action 注册 |
 | `lua/config/dap.lua` | Go 调试（`nvim-dap` + `dap-go` + `dap-ui`） |
 | `omp/lsp.json` | OMP 的 Ansible / SQL / Compose / golangci-lint LSP 配置 |
 | `docs/install-go-devops-tools.sh` | 一键安装 Go/DevOps 工具 |
@@ -166,7 +167,8 @@ Neovim 0.11+ 会按服务器名加载 `lsp/<name>.lua`。本配置的覆盖放�
 init.lua
   └─ plugin_specs.lua      插件
   └─ lsp_conf.lua          合并 go_devops.lsp 的服务器
-  └─ go_devops.setup()     键位、命令、autocmd
+  └─ go_devops.setup()     命令、format、autocmd
+  └─ lang_actions.setup()  通用操作菜单 `<leader>a`
   └─ diagnostic-conf.lua
 ```
 
@@ -174,22 +176,32 @@ init.lua
 
 `<leader>` 在 `lua/globals.lua` 中设置为 `,`。
 
+### 通用操作菜单（`<leader>a`）
+
+按 `<leader>a` 打开当前 buffer 的快捷操作菜单，只显示当前语言/上下文可用的项。
+菜单逻辑在 `lua/lang_actions.lua`，改键只需要改该文件的 `M.keymap`。
+
+| 文件类型 / 上下文 | 菜单项 |
+|---|---|
+| Go | run package / run current file / test package / test all / test function / coverage / build / vet / lint / organize imports / mod tidy |
+| C / C++ | 编译并运行当前文件 |
+| Python | 运行当前文件（`python -u`） |
+| Lua | 运行当前文件（`luafile`） |
+| sh / bash / zsh | 运行当前文件 |
+| Terraform / HCL | terraform init / plan / apply / validate / fmt |
+| Helm（`helm`、`yaml.helm-values`） | helm lint / helm template |
+| Ansible（`yaml.ansible`） | ansible-playbook current file / ansible-lint current file |
+| Dockerfile | docker build image（会询问 tag） |
+| Docker Compose（`yaml.docker-compose`） | up -d / down / logs -f --tail=200 / ps / restart / exec shell |
+| Kubernetes（含 `apiVersion:` 和 `kind:` 的 YAML） | kubectl apply / diff / get / describe / delete -f 当前文件；logs / exec / events |
+
+原来的 `<leader>t*`、`<leader>d*`、`<leader>k*`、`<leader>o*` 固定键位已合并到该菜单。
+
 ### Go
 
-| 键位 | 作用 |
+| 操作 | 说明 |
 |---|---|
-| `<leader>tr` | `go run .`（当前包，终端） |
-| `<leader>tf` | `go run <当前文件>`（终端） |
-| `<F9>` | 同 `<leader>tf`（Go buffer 内） |
-| `<leader>tt` | `go test .`（当前包，quickfix） |
-| `<leader>tT` | `go test ./...`（模块根目录，quickfix） |
-| `<leader>tn` | 测试光标所在 / 最近的 `TestXxx` 函数 |
-| `<leader>tc` | `go test -cover .` |
-| `<leader>tb` | `go build ./...` |
-| `<leader>tv` | `go vet ./...` |
-| `<leader>tl` | `golangci-lint run` |
-| `<leader>to` | gopls 整理 imports（`source.organizeImports`） |
-| `<leader>tm` | `go mod tidy` |
+| `<F9>` | `go run <当前文件>`（Go buffer 内） |
 | `<space>f` | Go buffer 格式化：goimports → gopls/gofumpt |
 
 ### 调试
@@ -206,45 +218,6 @@ init.lua
 | `<leader>Du` | 打开 / 关闭 dap-ui |
 | `<leader>Dgt` | 调试最近的 Go 测试（dap-go） |
 | `<leader>Dgl` | 调试上一次 Go 测试（dap-go） |
-
-### Docker
-
-| 键位 | 作用 |
-|---|---|
-| `<leader>db` | `docker build -t <tag> .`（会询问 tag） |
-| `<leader>du` | `docker compose up -d` |
-| `<leader>dD` | `docker compose down` |
-| `<leader>dl` | `docker compose logs -f --tail=200` |
-| `<leader>ds` | `docker compose ps` |
-| `<leader>dr` | `docker compose restart` |
-| `<leader>dx` | `docker compose exec <service> sh`（询问 service） |
-
-### Kubernetes
-
-| 键位 | 作用 |
-|---|---|
-| `<leader>ka` | `kubectl apply -f <当前文件>` |
-| `<leader>kd` | `kubectl diff -f <当前文件>` |
-| `<leader>kD` | `kubectl delete -f <当前文件>`（有确认） |
-| `<leader>kg` | `kubectl get -f <当前文件>` |
-| `<leader>ke` | `kubectl describe -f <当前文件>` |
-| `<leader>kl` | `kubectl logs -f <pod>`（询问 pod） |
-| `<leader>kx` | `kubectl exec -it <pod> -- sh`（询问 pod） |
-| `<leader>kv` | `kubectl get events --sort-by=.lastTimestamp` |
-
-### Terraform / Helm / Ansible
-
-| 键位 | 作用 |
-|---|---|
-| `<leader>oi` | `terraform init` |
-| `<leader>op` | `terraform plan` |
-| `<leader>oa` | `terraform apply`（有确认） |
-| `<leader>ov` | `terraform validate` |
-| `<leader>of` | `terraform fmt` |
-| `<leader>oh` | `helm lint .`（从当前文件向上找 `Chart.yaml`） |
-| `<leader>ot` | `helm template .` |
-| `<leader>on` | `ansible-playbook <当前文件>` |
-| `<leader>ol` | `ansible-lint <当前文件>` |
 
 ### LazyGit
 
@@ -352,8 +325,10 @@ chart 根目录的 `values.yaml` 仍然是 YAML（`yaml.helm-values`），正常
 
 ## 自定义
 
-- **换键位前缀**：编辑 `lua/go_devops/init.lua` 的 `map(...)` 调用。
-  `<leader>t`、`<leader>d`、`<leader>k`、`<leader>o`、`<leader>D` 是本配置新增的分组。
+- **改通用操作菜单键位**：编辑 `lua/lang_actions.lua` 的 `M.keymap`（默认 `<leader>a`）。
+  新增语言/上下文 action 时用 `M.register(filetype, { ... })`，K8s 这类按内容识别的
+  action 在 `M.get_actions()` 中判断。
+- **调试键位**：位于 `lua/config/dap.lua`，使用 `<leader>D` 前缀。
 - **加语言服务器**：在 `lua/go_devops/lsp.lua` 的 `M.servers` 里加一项，
   需要自定义参数时同时加 `vim.lsp.config("<name>", { ... })`。
 - **关掉 staticcheck**：把 `gopls.staticcheck` 改为 `false`。大仓库里 staticcheck 首次索引会慢。

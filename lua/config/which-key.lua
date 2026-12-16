@@ -6,9 +6,6 @@ require("which-key").setup {
 }
 
 require("which-key").add {
-  { "<leader>t", group = "Go" },
-  { "<leader>d", group = "Docker" },
-  { "<leader>k", group = "Kubernetes" },
-  { "<leader>o", group = "Terraform/Helm/Ansible" },
+  { "<leader>a", desc = "Language/context actions" },
   { "<leader>D", group = "Debug" },
 }

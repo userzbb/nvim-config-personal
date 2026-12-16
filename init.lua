@@ -37,6 +37,9 @@ require("lsp_conf")
 -- Go/DevOps keymaps, user commands and per-filetype formatting
 require("go_devops").setup()
 
+-- Generic action menu (default <leader>a) for the current filetype/context
+require("lang_actions").setup()
+
 -- diagnostic related config
 require("diagnostic-conf")
 

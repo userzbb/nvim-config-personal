@@ -112,7 +112,7 @@ local go_devops_lsp = require("go_devops.lsp")
 local enabled_lsp_servers = {
   bashls = { exe = "bash-language-server", optional = true },
 
-  -- clangd = { exe = "clangd", optional = true },
+  clangd = { exe = "clangd", optional = true },
 
   -- to install codebook, run `brew install codebook-lsp`
   -- codebook = { exe = "codebook-lsp", optional = true },
